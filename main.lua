@@ -1,5 +1,12 @@
+-- Flies
+flies = {}
+flyTimer = 0
+-- Frog Animation
 frogEating = false
 eatTimer = 0
+-- Background Animation
+backgroundTimer = 0
+currentBackground = 1
 
 function love.load() ---------------------------------------
   love.window.setMode(800,600)
@@ -20,7 +27,11 @@ function love.draw() --------------------------------------
   love.graphics.clear(1,1,1)
   -- Background
   love.graphics.setColor(1,1,1)
-  love.graphics.draw(background,0,0,0,0.5,0.5)
+  if currentBackground == 1 then
+    love.graphics.draw(background,0,0,0,0.5,0.5)
+  else
+    love.graphics.draw(background1,0,0,0,0.5,0.5)
+  end
   -- Frog and Frog Eat
   if frogEating then
     love.graphics.draw(
@@ -41,20 +52,85 @@ function love.draw() --------------------------------------
       0.5
     )
   end
+  -- Flies
+  for i,fly in ipairs(flies) do
+    love.graphics.draw(
+      fly.image,
+      fly.x,
+      fly.y,
+      0,
+      0.15,
+      0.15
+    )
+  end
 end
 
 function love.update(dt) --------------------------------------
+  -- Frog and Eating
   if frogEating then
     eatTimer = eatTimer - dt
     if eatTimer <= 0 then
       frogEating = false
     end
   end
+  -- Background Animation
+  backgroundTimer = backgroundTimer + dt
+  if backgroundTimer >= 1 then
+    backgroundTimer = 0
+    if currentBackground == 1 then
+      currentBackground = 2
+    else
+      currentBackground = 1
+    end
+  end
+  -- Fly Spawn
+  flyTimer = flyTimer + dt
+  if flyTimer >= 3 then
+    spawnFly()
+    flyType = 0
+  end
+  -- Fly Movement
+  for i, fly in ipairs(flies) do
+    if fly.direction == 1 then
+      fly.x = fly.x + fly.speed * dt
+    else
+      fly.x = fly.x - fly.speed * dt
+    end
+  -- Disappear Flies
+    for i = #flies,1,-1 do
+      if flies[i].x < -100 or flies[i].x > 900 then
+        table.remove(flies,i)
+      end
+    end
+  end
+end
+
+function spawnFly() -----------------------------------------
+  local flyType = love.math.random(1,3)
+  local fly = {}
+  fly.y = love.math.random(100,-20)
+  if flyType == 1 then
+    fly.image = fly1
+    fly.speed = 120
+  elseif flyType == 2 then
+    fly.image = fly2
+    fly.speed = 200
+  else
+    fly.image = fly3
+    fly.speed = 300
+  end
+  fly.direction = love.math.random(1,2)
+  if fly.direction == 1 then
+    fly.x = -50
+  else
+    fly.x = 850
+  end
+  table.insert(flies,fly)
 end
 
 function love.keypressed(key) -----------------------------------
   if key == "space" then
     frogEating = true
-    eatTimer = 5
+    eatTimer = 0.2
   end
 end
