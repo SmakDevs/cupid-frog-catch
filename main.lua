@@ -1,3 +1,5 @@
+-- Score
+score = 0
 -- Flies
 flies = {}
 flyTimer = 0
@@ -63,12 +65,27 @@ function love.draw() --------------------------------------
       0.15
     )
   end
+  -- Score
+  love.graphics.setColor(0,0,0)
+  love.graphics.print("Score: " .. score,20,20,0,2,2)
+  love.graphics.setColor(1,1,1)
 end
 
 function love.update(dt) --------------------------------------
   -- Frog and Eating
   if frogEating then
     eatTimer = eatTimer - dt
+  -- Catch Flies
+    for i = #flies,1,-1 do
+      local fly = flies[i]
+      if fly.x > frogX - 50 and
+        fly.x < frogX + 50 and
+        fly.y > frogY - 220 and
+        fly.y < frogY - 100 then
+        score = score + fly.points
+        table.remove(flies,i)
+      end
+    end
     if eatTimer <= 0 then
       frogEating = false
     end
@@ -86,45 +103,42 @@ function love.update(dt) --------------------------------------
   -- Fly Spawn
   flyTimer = flyTimer + dt
   if flyTimer >= 3 then
-    spawnFly()
-    flyType = 0
+    if #flies < 3 then
+      spawnFly()
+    end
+    flyTimer = 0
   end
   -- Fly Movement
   for i, fly in ipairs(flies) do
-    if fly.direction == 1 then
-      fly.x = fly.x + fly.speed * dt
-    else
-      fly.x = fly.x - fly.speed * dt
-    end
+    fly.x = fly.x - fly.speed * dt
+  end
   -- Disappear Flies
-    for i = #flies,1,-1 do
-      if flies[i].x < -100 or flies[i].x > 900 then
-        table.remove(flies,i)
-      end
+  for i = #flies, 1, -1 do
+    if flies[i].x < -100 or flies[i].x > 900 then
+      table.remove(flies,i)
     end
   end
 end
 
 function spawnFly() -----------------------------------------
+  -- Fly Spawn and Points
   local flyType = love.math.random(1,3)
   local fly = {}
-  fly.y = love.math.random(100,-20)
+  fly.y = love.math.random(80,130)
   if flyType == 1 then
     fly.image = fly1
-    fly.speed = 120
+    fly.speed = 150
+    fly.points = 1
   elseif flyType == 2 then
     fly.image = fly2
-    fly.speed = 200
+    fly.speed = 260
+    fly.points = 3
   else
     fly.image = fly3
-    fly.speed = 300
+    fly.speed = 330
+    fly.points = 5
   end
-  fly.direction = love.math.random(1,2)
-  if fly.direction == 1 then
-    fly.x = -50
-  else
-    fly.x = 850
-  end
+  fly.x = 850
   table.insert(flies,fly)
 end
 
