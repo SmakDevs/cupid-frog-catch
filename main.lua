@@ -29,6 +29,10 @@ function love.load() ---------------------------------------
   fly3 = love.graphics.newImage("sprites/FlyGolden.png")
   font = love.graphics.newFont("RubikBubbles-Regular.ttf", 58)
   font1 = love.graphics.newFont("RubikBubbles-Regular.ttf", 15)
+  music = love.audio.newSource("background.mp3", "stream")
+  music:setLooping(true)
+  music:setVolume(0.3)
+  music:play()
 end
 
 function love.draw() --------------------------------------
